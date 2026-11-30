@@ -76,6 +76,15 @@ h1 { font-family: var(--display); font-weight: 400; font-size: clamp(1.6rem, 5vw
 .tile .l { font-size: .82rem; color: var(--muted); }
 .tile.late .n { color: var(--concern); } .tile.due .n { color: var(--watch); } .tile.ok .n { color: var(--good); }
 .tile.zero .n { color: var(--muted); opacity: .55; }
+button.tile { font: inherit; color: inherit; text-align: start; cursor: pointer; transition: border-color .15s ease; }
+button.tile:hover:not(:disabled) { border-color: var(--muted); }
+button.tile:disabled { cursor: default; }
+.tile.on { border-color: var(--fg); box-shadow: inset 0 0 0 1px var(--fg); }
+.tile.late.on { border-color: var(--concern); box-shadow: inset 0 0 0 1px var(--concern); }
+.tile.due.on { border-color: var(--watch); box-shadow: inset 0 0 0 1px var(--watch); }
+.tile.ok.on { border-color: var(--good); box-shadow: inset 0 0 0 1px var(--good); }
+.flt { margin: -8px 0 0; font-size: .88rem; color: var(--muted); }
+.linkish { font: inherit; background: none; border: 0; padding: 0; color: var(--accent); cursor: pointer; text-decoration: underline; }
 @media (max-width: 520px) { .sum { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .tr {
@@ -696,6 +705,7 @@ const state = {
   ready: false, failed: false, meta: {}, settings: null, cards: [], teams: [],
   evidence: null, evidenceFailed: false, changes: null, changesFailed: false, // the open Trainee's
   fileKind: 'all', tableOpen: false, // the Trainee file's timeline filter and table view
+  band: null, // the home list's filter: late / due / ok / none, null = everyone
 };
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]);
@@ -1084,8 +1094,14 @@ function render() {
         <span class="meter" aria-hidden="true"><i style="inline-size:${fill}%"></i><s style="inset-inline-start:${(talk.target / talk.red) * 100}%"></s></span>
       </${tag}></li>`;
   };
+  // A tile is a filter: pressing it shows only its band; pressing it again (or "הצג הכל") shows everyone.
+  const only = counts[state.band] ? state.band : null;
   const tiles = `<div class="sum">${['late', 'due', 'ok', 'none'].map((k) => `
-      <div class="tile ${k}${counts[k] ? '' : ' zero'}"><span class="n mono">${counts[k]}</span><span class="l">${BAND[k]}</span></div>`).join('')}</div>`;
+      <button type="button" class="tile ${k}${counts[k] ? '' : ' zero'}${only === k ? ' on' : ''}" data-band="${k}" aria-pressed="${only === k}"${counts[k] ? '' : ' disabled'}><span class="n mono">${counts[k]}</span><span class="l">${BAND[k]}</span></button>`).join('')}</div>`;
+  const shown = only ? circles.filter((c) => band(c.days) === only) : circles;
+  const filterNote = only
+    ? `<p class="flt">מוצגים רק <b>${BAND[only]}</b> (<bdi class="mono">${shown.length}</bdi> מתוך <bdi class="mono">${circles.length}</bdi>) · <button type="button" class="linkish" data-band="">הצג הכל</button></p>`
+    : '';
   const add = (d) => shiftDate(today, -d);
   const samples = [
     { id: 's1', name: 'נועה', days: talk.red + 1, lastTalk: add(talk.red + 1), followups: [1, 2] },
@@ -1093,7 +1109,7 @@ function render() {
     { id: 's3', name: 'מאיה', days: 1, lastTalk: add(1), trend: { dir: 1, up: 2, down: 0 } },
   ];
   const body = circles.length
-    ? `${tiles}<ul class="list">${circles.map((c) => row({ ...c, lastTalk: byId[c.id]?.lastTalk ?? null })).join('')}</ul>`
+    ? `${tiles}${filterNote}<ul class="list">${shown.map((c) => row({ ...c, lastTalk: byId[c.id]?.lastTalk ?? null })).join('')}</ul>`
     : `<section class="empty">
         <div class="empty-txt">
           <h2>עוד אין חניכים במחזור</h2>
@@ -1131,6 +1147,8 @@ const close = () => {
   else go('');
 };
 document.addEventListener('click', (e) => {
+  const bt = e.target.closest('[data-band]');
+  if (bt) { state.band = bt.dataset.band && state.band !== bt.dataset.band ? bt.dataset.band : null; render(); return; }
   const k = e.target.closest('[data-kind]');
   if (k) { state.fileKind = k.dataset.kind; render(); return; }
   const t = e.target.closest('[data-open], [data-file], [data-close], [data-home]');
