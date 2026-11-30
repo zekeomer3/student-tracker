@@ -40,7 +40,7 @@ After the answer, record the original message as the Entry, plus the answer only
 
 ## Kinds
 
-- `talk`: one-on-one ("דיברתי עם", "שיחה עם", "ישבתי עם"); `topics`: a few short Hebrew words.
+- `talk`: one-on-one ("דיברתי עם", "שיחה עם", "ישבתי עם"); `topics`: a few short Hebrew words; `length`: `long` for "שיחה ארוכה", `short` for "שיחה קצרה", left out when the message doesn't say.
 - `test`: a Test (תרץ) result or how it went.
 - `code-review`: סקד, or a Test's review (סורסים).
 - `project-observation`: work in a Project (Interpreter, Padens, MZ).

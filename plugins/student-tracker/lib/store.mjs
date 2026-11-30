@@ -33,6 +33,8 @@ const KIND_FIELDS = {
   clarification: { clarifies: null },
 };
 export const KINDS = Object.keys(KIND_FIELDS);
+// Fields a kind may carry that are stored only when given: a Talk's length, long or short.
+const OPTIONAL_FIELDS = { talk: { length: ['long', 'short'] } };
 // Any Evidence may name the outside record it was imported from, so a re-import finds it again.
 const SOURCE_LINKS = { herzl: 'Herzl post', weboneh: 'Weboneh source' };
 // A Herzl Disciplinary note's type and severity (required), as Herzl names them.
@@ -1195,7 +1197,10 @@ function kindFields(ev, preset, teams = []) {
   const { trainee, kind, date, excerpt, ...fields } = ev;
   const allowed = { ...KIND_FIELDS[kind], closes: [] };
   for (const key of Object.keys(fields)) {
-    if (!(key in allowed) && !SOURCE_LINKS[key]) throw new StoreError(`field "${key}" does not belong to a ${kind} Evidence`);
+    if (!(key in allowed) && !SOURCE_LINKS[key] && !OPTIONAL_FIELDS[kind]?.[key]) throw new StoreError(`field "${key}" does not belong to a ${kind} Evidence`);
+  }
+  for (const [key, values] of Object.entries(OPTIONAL_FIELDS[kind] ?? {})) {
+    if (key in fields && !values.includes(fields[key])) throw new StoreError(`a ${kind} ${key} is one of ${values.join(', ')}, got "${fields[key]}"`);
   }
   const out = { ...allowed, ...fields };
   if ('score' in fields && (typeof out.score !== 'number' || Number.isNaN(out.score))) {
@@ -1785,6 +1790,10 @@ function deriveCard({ changes, evidence, followups = [], items = [], assessments
   const allEvidence = [...evidence, ...sensitive.filter((s) => s.record === 'evidence')];
   // The date of a Talk is not sensitive, even when the whole Talk is.
   const talks = live(allEvidence).filter((e) => e.kind === 'talk').map((e) => e.date).sort();
+  // The length of the latest Talk whose length is known: its `length` field, else the Commander's
+  // own words "שיחה ארוכה" / "שיחה קצרה" in it (Talks recorded before the field existed).
+  const lastTalkLength = live(allEvidence).filter((e) => e.kind === 'talk').sort(byDayThenId).reverse()
+    .map(talkLength).find(Boolean) ?? null;
   return {
     name: named?.name ?? prev?.name ?? null,
     active: !left,
@@ -1792,6 +1801,7 @@ function deriveCard({ changes, evidence, followups = [], items = [], assessments
     status: status ? { value: status.to, by: status.by, reason: status.reason, at: status.at } : null,
     evalStage: latest('stage')?.to ?? null,
     lastTalk: talks.at(-1) ?? null,
+    lastTalkLength,
     discipline: live(evidence).filter((e) => e.kind === 'discipline').sort(byDayThenId)
       .map(({ id, date, type, severity }) => ({ id, date, type, severity })),
     snapshot: snapshot ? { text: snapshot.text, at: snapshot.at } : null,
@@ -1804,6 +1814,13 @@ function deriveCard({ changes, evidence, followups = [], items = [], assessments
     nextTalk: nextTalk ? { questions: nextTalk.questions, at: nextTalk.at } : null,
     skills: skillsOf(assessments, allEvidence),
   };
+}
+
+// A Talk Evidence's length: 'long', 'short', or null when neither its field nor its words say.
+function talkLength(e) {
+  if (e.length === 'long' || e.length === 'short') return e.length;
+  const said = /שיחה\s+(?:אישית\s+)?(ארוכה|קצרה)/.exec(`${e.excerpt ?? ''} ${e.text ?? ''}`);
+  return said ? (said[1] === 'ארוכה' ? 'long' : 'short') : null;
 }
 
 // Per Skill, the Assessments that count toward its Rating as [date, score, author], oldest first,

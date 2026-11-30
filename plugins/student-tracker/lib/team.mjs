@@ -47,7 +47,9 @@ export function teamStatus({ cards, cycle, framework, talk, today }) {
   const needTalk = active
     .map((c) => {
       const days = daysSince(c.lastTalk, today);
-      return { id: c.id, name: c.name, days, level: talkLevel(days, talk) };
+      // Talks alternate long and short; `next` only when the last one's length is known.
+      const next = { long: 'short', short: 'long' }[c.lastTalkLength];
+      return { id: c.id, name: c.name, days, level: talkLevel(days, talk), ...(next ? { next } : {}) };
     })
     .filter((t) => t.level !== FINE)
     .sort((a, b) => (b.days ?? Infinity) - (a.days ?? Infinity) || byName(a, b));

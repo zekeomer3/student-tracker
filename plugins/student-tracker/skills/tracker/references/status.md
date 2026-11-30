@@ -11,8 +11,8 @@
 
 צריכים שיחה
 • מאיה — טרם שיחה
-• אור — 22 ימים (אדום)
-• עידו — 16 ימים (צהוב)
+• אור — 22 ימים (אדום) · ארוכה
+• עידו — 16 ימים (צהוב) · קצרה
 
 בירידה
 • דני — שקדנות 3→1, דורש טיפול, רף מקס
@@ -27,5 +27,6 @@
 בסדר: נועה, אביגיל
 ```
 
+- `צריכים שיחה`: ` · ארוכה` / ` · קצרה` from the entry's `next` (Talks alternate: the other length from the last); none when it has no `next`.
 - `בירידה`: drops, then `דורש טיפול` if that's the Status, then the stage.
 - Nothing to flag → header, `כולם בסדר: <names>.`, team action.

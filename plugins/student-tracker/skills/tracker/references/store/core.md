@@ -18,4 +18,4 @@ One store per Cycle, reached only through `student-tracker-store` commands; the 
 - `close-draft <draft id> [<entry id>]` → the draft, closed: recorded as that Entry, or dropped with none. Refused when it is already closed or the Entry doesn't exist.
 - `rebuild-card <tid>` → the card recomputed from its records, when a card looks wrong.
 
-Card: `{name, active, left, status: {value, by, reason}, evalStage, lastTalk, snapshot, items, followups, nextTalk, skills: {<skill id>: {a: [[date, score, author], …], n}}}`. Status values: `good` במסלול, `watch` במעקב, `concern` דורש טיפול.
+Card: `{name, active, left, status: {value, by, reason}, evalStage, lastTalk, lastTalkLength (long|short|null), snapshot, items, followups, nextTalk, skills: {<skill id>: {a: [[date, score, author], …], n}}}`. Status values: `good` במסלול, `watch` במעקב, `concern` דורש טיפול.

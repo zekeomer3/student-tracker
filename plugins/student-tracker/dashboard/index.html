@@ -98,7 +98,9 @@ button.tr:hover { border-color: var(--tone); }
 @media (prefers-reduced-motion: reduce) { .tr { transition: none; } }
 .tr-name { grid-area: name; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; min-width: 0; }
 .tr-name b { font-family: var(--display); font-weight: 400; font-size: 1.2rem; line-height: 1.2; overflow-wrap: anywhere; }
-.tr-st { grid-area: st; }
+.tr-st { grid-area: st; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; justify-content: end; }
+.nk { font-size: .74rem; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: var(--surface-2); color: var(--fg); white-space: nowrap; }
+.nk.long { box-shadow: inset 0 0 0 1px var(--accent); color: var(--accent); }
 .trend { font-weight: 700; font-size: 1rem; line-height: 1; }
 .trend.up { color: var(--good); } .trend.down { color: var(--concern); }
 .tr-last { grid-area: last; display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; }
@@ -1085,10 +1087,13 @@ function render() {
     const fill = c.days === null ? 0 : Math.min(100, (c.days / talk.red) * 100);
     const st = card.status?.value && STATUS_LABELS[card.status.value] ? card.status.value : null;
     const tag = sample ? 'div' : 'button';
+    // Talks alternate long and short: the next one is the other length from the last.
+    const last = sample ? c.lastTalkLength : card.lastTalkLength;
+    const next = last === 'long' ? 'short' : last === 'short' ? 'long' : null;
     const open = (sample ? c.followups : card.followups)?.length ?? 0;
     return `<li><${tag} class="tr ${b}${sample ? ' sample' : ''}"${sample ? ' aria-hidden="true"' : ` type="button" data-open="${esc(c.id)}" aria-label="${esc(c.name)}, ${c.days === null ? 'טרם שיחה' : `${c.days} ימים מאז שיחה`}"`}>
         <span class="tr-name"><b>${esc(c.name)}</b>${trendTag(sample ? c.trend : skillsTrend(card, today))}${c.evalStage ? `<span class="evtag">${esc(c.evalStage)}</span>` : ''}${sample ? '<span class="smp">דוגמה</span>' : ''}</span>
-        <span class="tr-st">${st ? `<span class="pill ${st}"><i class="dot"></i>${esc(STATUS_LABELS[st])}</span>` : ''}</span>
+        <span class="tr-st">${next ? `<span class="nk ${next}" title="השיחה האחרונה הייתה ${next === 'long' ? 'קצרה' : 'ארוכה'}">הבאה: ${next === 'long' ? 'ארוכה' : 'קצרה'}</span>` : ''}${st ? `<span class="pill ${st}"><i class="dot"></i>${esc(STATUS_LABELS[st])}</span>` : ''}</span>
         <span class="tr-last small muted">${c.lastTalk ? `שיחה אחרונה <bdi class="mono">${ddmm(c.lastTalk)}</bdi>` : 'עוד לא הייתה שיחה'}${open ? `<span class="fu" title="נקודות פתוחות לשיחה הבאה"><bdi class="mono">${open}</bdi> ${open === 1 ? 'נקודה פתוחה' : 'נקודות פתוחות'}</span>` : ''}</span>
         <span class="tr-days"><span class="lbl">${BAND[b]}</span>${c.days === null ? '<b class="mono">—</b>' : `<b class="mono">${c.days}</b><small>ימים</small>`}</span>
         <span class="meter" aria-hidden="true"><i style="inline-size:${fill}%"></i><s style="inset-inline-start:${(talk.target / talk.red) * 100}%"></s></span>
@@ -1105,7 +1110,7 @@ function render() {
   const add = (d) => shiftDate(today, -d);
   const samples = [
     { id: 's1', name: 'נועה', days: talk.red + 1, lastTalk: add(talk.red + 1), followups: [1, 2] },
-    { id: 's2', name: 'דני', days: talk.target + 1, lastTalk: add(talk.target + 1) },
+    { id: 's2', name: 'דני', days: talk.target + 1, lastTalk: add(talk.target + 1), lastTalkLength: 'short' },
     { id: 's3', name: 'מאיה', days: 1, lastTalk: add(1), trend: { dir: 1, up: 2, down: 0 } },
   ];
   const body = circles.length
