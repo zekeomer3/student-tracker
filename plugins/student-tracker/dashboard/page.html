@@ -50,39 +50,71 @@
 * { box-sizing: border-box; }
 body {
   background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 15px; line-height: 1.5;
-  padding-block: 32px 48px;
+  padding-block: 32px 112px;
   padding-left: max(16px, env(safe-area-inset-left, 0px));
   padding-right: max(16px, env(safe-area-inset-right, 0px));
 }
 h1 { font-family: var(--display); font-weight: 400; font-size: clamp(1.6rem, 5vw, 2.2rem); line-height: 1.15; margin: 0; text-wrap: balance; }
-.page { display: grid; gap: 28px; justify-items: center; text-align: center; max-width: 900px; margin-inline: auto; }
-.head { display: grid; gap: 6px; justify-items: center; }
+/* Home: a left-aligned (RTL) column; header, four counts, then one row per Trainee, most overdue first. */
+.page { display: grid; gap: 22px; max-width: 880px; margin-inline: auto; text-align: start; }
+.head { display: grid; gap: 6px; justify-items: start; padding-block-end: 18px; border-bottom: 1px solid var(--line); }
+.eyebrow { font-size: .78rem; font-weight: 600; letter-spacing: .04em; color: var(--accent); }
+.head h1 { font-size: clamp(1.9rem, 6vw, 2.6rem); }
+.meta { margin: 0; color: var(--muted); font-size: .92rem; }
+.meta .sep { margin-inline: 4px; opacity: .6; }
 .sub { color: var(--muted); font-size: .9rem; }
-.scale { display: grid; gap: 4px; width: min(420px, 100%); }
-.scale .bar { height: 10px; border-radius: 5px; }
-.scale .ticks { position: relative; height: 1.2em; font-size: .75rem; color: var(--muted); font-family: var(--mono); font-variant-numeric: tabular-nums; }
-.scale .ticks span { position: absolute; transform: translateX(50%); white-space: nowrap; }
-.ring {
-  /* Circle size: three fit a row on a 400px phone, five or six on a laptop. */
-  --d: clamp(92px, 26vw, 136px);
-  list-style: none; margin: 0; padding: 8px 0; width: 100%;
-  display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; gap: clamp(12px, 3vw, 26px);
+.cad { margin-block-start: 8px; display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; font-size: .86rem; color: var(--muted); }
+.cad-t { color: var(--fg); font-weight: 600; padding: 3px 10px; border-radius: 999px; background: var(--surface-2); }
+.cad-t b { font-weight: 600; }
+.cad-k { display: inline-flex; gap: 6px; align-items: center; }
+.kd { width: 10px; height: 10px; border-radius: 3px; display: inline-block; background: var(--r0); }
+.kd.ok, .tr.ok { --tone: var(--good); } .kd.due, .tr.due { --tone: var(--watch); } .kd.late, .tr.late { --tone: var(--concern); } .tr.none { --tone: var(--muted); }
+.kd { background: var(--tone, var(--r0)); }
+.sum { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.tile { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; display: grid; gap: 0; }
+.tile .n { font-size: 1.8rem; font-weight: 600; line-height: 1.15; }
+.tile .l { font-size: .82rem; color: var(--muted); }
+.tile.late .n { color: var(--concern); } .tile.due .n { color: var(--watch); } .tile.ok .n { color: var(--good); }
+.tile.zero .n { color: var(--muted); opacity: .55; }
+@media (max-width: 520px) { .sum { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.tr {
+  width: 100%; font: inherit; color: inherit; text-align: start; cursor: pointer; position: relative; overflow: hidden;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 18px 16px;
+  display: grid; grid-template-columns: minmax(0, 1fr) auto auto; grid-template-areas: "name st days" "last last days"; gap: 2px 16px; align-items: center;
+  border-inline-start: 4px solid var(--tone);
+  transition: border-color .15s ease, transform .15s ease;
 }
-.ring > li { display: contents; }
-.c {
-  flex: none; width: var(--d); height: var(--d); border-radius: 50%; border: 0; cursor: pointer; font: inherit;
-  display: grid; place-content: center; justify-items: center; gap: 2px; padding: 10px;
-  box-shadow: var(--shadow); position: relative; transition: transform .15s ease;
+button.tr:hover { border-color: var(--tone); }
+@media (prefers-reduced-motion: reduce) { .tr { transition: none; } }
+.tr-name { grid-area: name; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; min-width: 0; }
+.tr-name b { font-family: var(--display); font-weight: 400; font-size: 1.2rem; line-height: 1.2; overflow-wrap: anywhere; }
+.tr-st { grid-area: st; }
+.tr-last { grid-area: last; }
+.tr-days { grid-area: days; display: grid; justify-items: end; line-height: 1.1; min-width: 4.5em; }
+.tr-days .lbl { font-size: .72rem; font-weight: 600; color: var(--tone); }
+.tr-days b { font-size: 1.6rem; font-weight: 600; color: var(--tone); }
+.tr-days small { font-size: .72rem; color: var(--muted); }
+.meter { position: absolute; inset-inline: 0; inset-block-end: 0; height: 4px; background: var(--surface-2); }
+.meter i { position: absolute; inset-block: 0; inset-inline-start: 0; background: var(--tone); opacity: .8; }
+.meter s { position: absolute; inset-block: -2px 0; width: 2px; background: var(--muted); opacity: .45; text-decoration: none; }
+.tr.sample { cursor: default; opacity: .55; }
+.smp { font-size: .68rem; font-weight: 600; letter-spacing: .03em; color: var(--muted); border: 1px dashed var(--muted); border-radius: 4px; padding: 0 6px; }
+@media (max-width: 520px) {
+  .tr { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "name days" "st days" "last days"; padding-inline: 14px; }
 }
-.c:hover { transform: scale(1.05); }
-@media (prefers-reduced-motion: reduce) { .c { transition: none; } .c:hover { transform: none; } }
+.empty { display: grid; gap: 18px; }
+.empty-txt { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; display: grid; gap: 10px; }
+.empty h2 { font-family: var(--display); font-weight: 400; font-size: 1.3rem; margin: 0; }
+.empty p { margin: 0; max-width: 62ch; color: var(--muted); }
+.steps { margin: 0; padding-inline-start: 22px; display: grid; gap: 6px; }
+.steps li::marker { color: var(--accent); font-weight: 600; }
+.steps q { quotes: "״" "״"; background: var(--surface-2); border-radius: 4px; padding: 1px 6px; }
+.ghost { gap: 8px; }
 button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.c b { font-family: var(--display); font-weight: 400; font-size: clamp(1rem, 3.6vw, 1.3rem); line-height: 1.1; overflow-wrap: anywhere; }
-.c span { font-size: .8rem; opacity: .92; }
-.c .n { font-family: var(--mono); font-weight: 600; font-variant-numeric: tabular-nums; }
-.c .ev { position: absolute; inset-block-start: 4px; left: 50%; transform: translateX(-50%); font-family: var(--body); font-style: normal; font-size: .66rem; font-weight: 700; background: var(--surface); color: var(--concern); padding: 0 6px; border-radius: 3px; white-space: nowrap; }
 .left { font-size: .82rem; color: var(--muted); margin: 0; }
 .note { color: var(--muted); max-width: 46ch; margin: 0; }
+.page > .note, .page > .head + .note { justify-self: start; }
 /* An archived Cycle: read-only, frozen on the day it was archived. */
 .archived { display: flex; gap: 6px 10px; flex-wrap: wrap; justify-content: center; align-items: baseline; margin: 0; padding: 10px 16px; border: 1px dashed var(--muted); border-radius: 8px; background: var(--surface-2); color: var(--muted); font-size: .88rem; text-align: center; }
 .archived b { color: var(--fg); font-weight: 600; }
@@ -634,27 +666,73 @@ function render() {
   }
   const talk = talkOf();
   const { circles, left } = talkCircles(cards, talk, pageToday());
-  const { max, ticks, gradient } = talkScale(talk);
-
-  const ring = circles.length
-    ? `<ul class="ring">${circles.map((c) => `
-        <li><button class="c" data-open="${esc(c.id)}" style="background:${c.color.bg};color:${c.color.ink}"
-            aria-label="${esc(c.name)}, ${c.days === null ? 'טרם שיחה' : `${c.days} ימים מאז שיחה`}">
-          ${c.evalStage ? `<i class="ev">${esc(c.evalStage)}</i>` : ''}
-          <b>${esc(c.name)}</b><span>${c.days === null ? 'טרם שיחה' : `<bdi class="n">${c.days}</bdi> ימים`}</span>
-        </button></li>`).join('')}</ul>`
-    : `<p class="note">עוד אין חניכים במחזור. אפשר להוסיף בצ'אט: "תוסיף חניכה בשם נועה".</p>`;
+  const today = pageToday();
+  const byId = Object.fromEntries(cards.map((c) => [c.id, c]));
+  const band = (d) => (d === null ? 'none' : d >= talk.red ? 'late' : d > talk.target ? 'due' : 'ok');
+  const BAND = { late: 'באיחור', due: 'מתקרב', ok: 'בזמן', none: 'טרם שיחה' };
+  const counts = { late: 0, due: 0, ok: 0, none: 0 };
+  circles.forEach((c) => { counts[band(c.days)]++; });
+  const weeks = state.meta.preset?.schedule?.length ?? null;
+  const since = cycle.start ? daysSince(cycle.start, today) : null;
+  const week = since === null ? null : Math.min(weeks ?? Infinity, Math.floor(since / 7) + 1);
+  const who = state.settings?.name;
+  const meta = [
+    week ? `שבוע <bdi class="mono">${week}</bdi>${weeks ? ` מתוך <bdi class="mono">${weeks}</bdi>` : ''}` : null,
+    cycle.start ? `התחיל <bdi class="mono">${ddmm(cycle.start)}</bdi>` : null,
+    `<bdi class="mono">${circles.length}</bdi> חניכים`,
+  ].filter(Boolean).join(' <span class="sep" aria-hidden="true">·</span> ');
+  const due = talk.red - 1 > talk.target ? `${talk.target + 1}–${talk.red - 1}` : `${talk.target + 1}`;
+  const key = `<div class="cad" aria-label="יעד שיחות">
+      <span class="cad-t">שיחה כל <b class="mono">${esc(talk.target)}</b> ימים</span>
+      <span class="cad-k"><i class="kd ok"></i>בזמן <bdi class="mono">0–${esc(talk.target)}</bdi></span>
+      <span class="cad-k"><i class="kd due"></i>מתקרב <bdi class="mono">${esc(due)}</bdi></span>
+      <span class="cad-k"><i class="kd late"></i>באיחור <bdi class="mono">${esc(talk.red)}+</bdi></span>
+    </div>`;
+  const row = (c, sample) => {
+    const card = byId[c.id] ?? {};
+    const b = band(c.days);
+    const fill = c.days === null ? 0 : Math.min(100, (c.days / talk.red) * 100);
+    const st = card.status?.value && STATUS_LABELS[card.status.value] ? card.status.value : null;
+    const tag = sample ? 'div' : 'button';
+    return `<li><${tag} class="tr ${b}${sample ? ' sample' : ''}"${sample ? ' aria-hidden="true"' : ` type="button" data-open="${esc(c.id)}" aria-label="${esc(c.name)}, ${c.days === null ? 'טרם שיחה' : `${c.days} ימים מאז שיחה`}"`}>
+        <span class="tr-name"><b>${esc(c.name)}</b>${c.evalStage ? `<span class="evtag">${esc(c.evalStage)}</span>` : ''}${sample ? '<span class="smp">דוגמה</span>' : ''}</span>
+        <span class="tr-st">${st ? `<span class="pill ${st}"><i class="dot"></i>${esc(STATUS_LABELS[st])}</span>` : ''}</span>
+        <span class="tr-last small muted">${c.lastTalk ? `שיחה אחרונה <bdi class="mono">${ddmm(c.lastTalk)}</bdi>` : 'עוד לא הייתה שיחה'}</span>
+        <span class="tr-days"><span class="lbl">${BAND[b]}</span>${c.days === null ? '<b class="mono">—</b>' : `<b class="mono">${c.days}</b><small>ימים</small>`}</span>
+        <span class="meter" aria-hidden="true"><i style="inline-size:${fill}%"></i><s style="inset-inline-start:${(talk.target / talk.red) * 100}%"></s></span>
+      </${tag}></li>`;
+  };
+  const tiles = `<div class="sum">${['late', 'due', 'ok', 'none'].map((k) => `
+      <div class="tile ${k}${counts[k] ? '' : ' zero'}"><span class="n mono">${counts[k]}</span><span class="l">${BAND[k]}</span></div>`).join('')}</div>`;
+  const add = (d) => shiftDate(today, -d);
+  const samples = [
+    { id: 's1', name: 'נועה', days: talk.red + 1, lastTalk: add(talk.red + 1) },
+    { id: 's2', name: 'דני', days: talk.target + 1, lastTalk: add(talk.target + 1) },
+    { id: 's3', name: 'מאיה', days: 1, lastTalk: add(1) },
+  ];
+  const body = circles.length
+    ? `${tiles}<ul class="list">${circles.map((c) => row({ ...c, lastTalk: byId[c.id]?.lastTalk ?? null })).join('')}</ul>`
+    : `<section class="empty">
+        <div class="empty-txt">
+          <h2>עוד אין חניכים במחזור</h2>
+          <p>כאן תופיע רשימת החניכים, מסודרת לפי מי שהכי הרבה זמן לא דיברת איתו. כל שורה מראה מתי הייתה השיחה האחרונה ואם היא בזמן.</p>
+          <ol class="steps">
+            <li><span>הוסף חניכים בצ'אט עם Claude:</span> <q>תוסיף חניכים: נועה, דני, מאיה</q></li>
+            <li><span>אחרי כל שיחה, דווח:</span> <q>שיחה ארוכה עם נועה, דיברנו על…</q></li>
+            <li><span>עדכון מהיר מהטלפון:</span> כפתור <b>+</b> בפינה</li>
+          </ol>
+        </div>
+        <ul class="list ghost">${samples.map((c) => row(c, true)).join('')}</ul>
+      </section>`;
 
   paint('page', `${archivedBanner()}
     <header class="head">
+      <span class="eyebrow">מעקב חניכים${who ? ` · ${esc(who)}` : ''}</span>
       <h1>${esc(cycle.name)}</h1>
-      <span class="sub">ימים מאז השיחה האחרונה · יעד: כל ${esc(talk.target)} ימים</span>
-      <div class="scale" aria-hidden="true">
-        <div class="bar" style="background:linear-gradient(to left, ${gradient.join(', ')})"></div>
-        <div class="ticks">${ticks.map((v) => `<span style="right:${(v / max) * 100}%">${v === max ? `${v}+` : v}</span>`).join('')}</div>
-      </div>
+      <p class="meta">${meta}</p>
+      ${key}
     </header>
-    ${ring}
+    ${body}
     ${left.length ? `<p class="left">עזבו: ${left.map(esc).join(', ')}</p>` : ''}`);
   if (returnTo && !route().open) {
     document.querySelector(`[data-open="${CSS.escape(returnTo)}"]`)?.focus();
