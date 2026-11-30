@@ -1,6 +1,6 @@
 # Challenger: suggest challenges that fit each Trainee
 
-Status: ready-for-agent
+Status: implemented (v1, branch feature/challenger)
 
 **Source:** requirements interview with the Commander (Omer), 30/11/2026, and a read-only look at challenger.bsmch.net.
 
@@ -70,6 +70,10 @@ The tracker reads the Challenger, read-only, through the Commander's logged-in b
 | D21 | "תפקוד תחת לחץ ואי ודאות" | No tracker skill and no new skill in v1, because a new framework skill changes every Commander's Ratings. A challenge tagged with it is matched by its other skills; its time limit (D17) is the only thing that skill adds. |
 | D22 | Alert thresholds | High score: 10+ points above the Trainee's own Test average. Stuck skill: Rating ≤ 2 for 3+ weeks. Stuck stage: 7 days since the stage's last date (assigned or last submission) with no new submission. |
 | D23 | Dates | Every recorded Evidence (assigned, stage submitted, stage debriefed, finished) takes the Challenger's own date, not the day it was read. |
+| D24 | No separate command | No `challenger-fetch` skill. The brief ("תכין לי שיחה עם…") reads the Trainee in the Challenger, records the new steps and suggests; "מה המצב" reads the team and flags. Challenger not signed in → one line, and the brief goes on without it. |
+| D25 | Ready at all? | Before any suggestion the brief checks the Trainee is in a state for a challenge. Not when: Status דורש טיפול, in an evaluation process, a Test under 60 in the last 3 weeks, catching up or extra practice in the last 2 weeks (השלמות, תרגול נוסף, תגבור… in the record or an open Follow-up), most Ratings 2 or less, or a challenge already open (D16). The brief then says why, in one line. |
+| D26 | Using the Challenger's own recommendation | The site's "המלצה לאתגר" (in the assign window) takes a level (חלש / ממוצע / חזק) and strong / weak skills typed by hand. The tracker fills that form itself from the Ratings and Test scores and asks the Challenger, then filters: never one already given, "לחזקים" only for strong, one size, hidden marked, wishes from Talks first. |
+| D27 | First read | A challenge already finished the first time it is read is one Evidence ("הושלם (שויך DD/MM)"), not one per step: some are assigned to the whole course. |
 
 ## Skill mapping (draft for the Commander to fix)
 
@@ -104,7 +108,7 @@ The tracker reads the Challenger, read-only, through the Commander's logged-in b
 - Rating changes from finishing a challenge.
 - Using the recommended week range.
 
-## Open questions
+## Resolved during implementation
 
-1. Linking Challenger Trainees (number + full name) to tracker Trainees (first name): a mapping file like `herzl-students.json`, asking the Commander when a match is unsure. Proposed; confirm during implementation.
-2. The Challenger's backend endpoints for progress and timelines, to read instead of the rendered page. Found during implementation, read-only.
+1. Linking: `challenger-students.json` in the plugin data dir, `{student id: tracker id}`, matched by first name within the Commander's own team (`users/me` → its unit), asking when unsure.
+2. Backend (all read-only, `Bearer` token from the tab): `students/<user id>` holds every assignment (`unlocks`) and step (`studentProgresses`, REVIEWING / COMPLETED with `trackedAt`); `challenges/majors/<major>` the bank (36); `challenges/<id>` its parts; `POST challenges/majors/<m>/students/<sid>/assignment` the recommendation (checked: assigns nothing). Details in `skills/tracker/references/challenger.md`.

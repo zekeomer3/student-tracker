@@ -69,6 +69,7 @@ const PLANNED = {
   'read-cycle': { reads: () => [...CYCLE_DOCS(), listRead('playbook'), listRead('teams')] },
   'read-team': { reads: () => [listRead('trainees')] },
   'read-trainee': { needs: '<tid>', reads: ({ args: [tid] }) => [...traineeReads(tid), listRead('entries')] },
+  'check-challenger': { needs: '<tid>', reads: ({ args: [tid] }) => traineeReads(tid) },
   'read-playbook': {
     needs: '<tid>',
     reads: ({ args: [tid] }) => [getRead(`trainees/${tid}`), getRead('meta/skills'), listRead('playbook'), getRead('commander/hides')],

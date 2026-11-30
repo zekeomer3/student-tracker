@@ -61,6 +61,7 @@ After the answer, record the original message as the Entry, plus the answer only
 
 To check later: "סיכמנו ש…", "לבדוק ש…", "לשיחה הבאה: …", a promise or task.
 
+- A challenge the Commander gave ("נתתי לזוהר את קלפים"): a `note`, and a Follow-up with the words that name it, so finishing it in the Challenger closes it (challenger.md). The Challenger itself is never touched.
 - **Open** on its Evidence (any kind), text = the exact words ("סיכמנו שתשב עם דני על זה").
 - **Close** (card `followups` id in that Trainee's new Evidence `closes`) only when the message clearly settles it.
 - A card Follow-up "[פרט אישי — בתיק]" is sensitive: if the message might settle it, read its words (`read-trainee` → `sensitive`, `record: "followup"`, same id).

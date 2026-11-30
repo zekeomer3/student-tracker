@@ -2,7 +2,7 @@
 name: dashboard
 description: Opens the Cycle's dashboard ("תפתח דשבורד").
 argument-hint: ""
-allowed-tools: Agent, ArtifactData, Bash(student-tracker-store *), Bash(date *)
+allowed-tools: Agent, ArtifactData, Bash(student-tracker-store *), Bash(date *), Read, Write, ToolSearch, mcp__claude-in-chrome__tabs_context_mcp, mcp__claude-in-chrome__tabs_create_mcp, mcp__claude-in-chrome__navigate, mcp__claude-in-chrome__javascript_tool, mcp__claude-in-chrome__tabs_close_mcp
 model: haiku
 disable-model-invocation: true
 metadata:

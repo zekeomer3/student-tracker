@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "note": "The Challenger's skills (by their name there) to the tracker's Skills. A Challenger skill with no tracker Skill is matched by nothing (spec D21).",
+  "skills": {
+    "קריאת תיק": ["problem.reading-comprehension", "problem.requirement", "problem.deep-reading"],
+    "דיבאג וטיפול בתקלות": ["impl.debugging", "plan.debug-before-coding"],
+    "ביקורתיות": ["impl.code-criticism"],
+    "איכות קוד וארכיטקטורה": ["impl.functions", "impl.readability", "impl.organization", "plan.organization"],
+    "שיתופי פעולה": ["inter.teamwork", "inter.communication", "inter.helping-others"],
+    "תפקוד תחת לחץ ואי ודאות": [],
+    "פתרון בעיות וחשיבה אלגוריתמית": ["plan.many-ideas", "plan.creative-thinking", "problem.edge-case-identification"],
+    "עצמאות ולמידה עצמית": ["learn.independence", "impl.web-search", "impl.environment"],
+    "עמידה ביעדים - התנהלות עם משימות": ["learn.organization", "learn.diligence", "inter.responsibility"]
+  }
+}

@@ -1,6 +1,8 @@
 # Store: reads
 
 - `read-trainee <tid> [--since YYYY-MM-DD] [--retracted]` → `{card, evidence, assessments, followups, items, changes, sensitive, entries}`. `--since` limits records by the day they happened (Entries by the day written); no `--since` = everything. `--retracted` adds withdrawn records: only to find a retracted Entry, or when asked what was withdrawn.
+- `check-challenger <tid>` < the Challenger helper's lines → `{readiness: {ready, reasons, busy, triggers}, form: {proficiency, strong, weak}, open, done, flags, fresh, payload}`: see [challenger.md](../challenger.md). A read; `payload` (null = nothing new) is a `record-entry` payload of the steps not recorded yet.
+- `challenger-flags` < `--- trainee <tid> <name>` blocks of helper lines → per Trainee `{id, name, open, done, flags}`. Reads no store.
 - `read-mind <tid>` → `{trainee, text, at}`: the Trainee's Mind page (text null = none yet). See [mind.md](../mind.md).
 - `read-status` → `{cycle, week, active, needTalk, declining, shared, fine}`, active Trainees as of today, each list already in order:
   - `needTalk` `[{id, name, days, level}]` (`days` null = no Talk yet; `level` yellow/red)

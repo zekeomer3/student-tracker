@@ -3,6 +3,7 @@ import { openStore, StoreError } from './store.mjs';
 import { boot } from './boot.mjs';
 import { isOperation, runOperation } from './operations.mjs';
 import { planOperation, readsFor, plannedOperations } from './plan.mjs';
+import { teamFlags } from './challenger.mjs';
 
 const USAGE = `usage: student-tracker-store --data <plugin data dir> [--cycle <archived Cycle address>] <operation> [args]
   (--cycle: read a Cycle from the pointer's archived list; every write to it is refused)
@@ -37,6 +38,10 @@ const USAGE = `usage: student-tracker-store --data <plugin data dir> [--cycle <a
                           (--insist: the Commander asked to record about a Trainee who left)
   record-next-talk        < "--- next-talk <tid>" + one question per line (the brief's questions)
   read-mind <tid>         (the Trainee's Mind page: {trainee, text, at}; text null = none yet)
+  challenger-flags        < "--- trainee <tid> <name>" + that Trainee's Challenger helper lines, repeated: open
+                            challenges and their flags per Trainee (no store; nothing recorded)
+  check-challenger <tid>  < the Challenger helper's lines for that Trainee (references/challenger.md): readiness,
+                            the recommendation form, flags, and a record-entry payload of the steps not recorded yet
   record-mind             < "--- mind <tid>" + the whole page, replacing the old one (not an Entry: "בטל" doesn't withdraw it)
   record-snapshot         < "--- snapshot <tid>" + text (a fresh Snapshot after marking something sensitive)
   save-playbook-item [<item id>]
@@ -108,6 +113,14 @@ export async function main(argv) {
   try {
     if (op === 'boot') {
       process.stdout.write(boot({ dataDir, route: rest[0], tracker }));
+      return 0;
+    }
+    if (op === 'challenger-flags') {
+      // Pure: reads no store, so it runs the same on both backends, with or without --data.
+      let flags;
+      try { flags = teamFlags(stdin(), new Date().toLocaleDateString('sv-SE')); } catch (e) { throw new StoreError(e.message); }
+      process.stdout.write(`${JSON.stringify(flags, null, 2)}
+`);
       return 0;
     }
     if (op === 'reads') {

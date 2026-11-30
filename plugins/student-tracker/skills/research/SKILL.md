@@ -2,7 +2,7 @@
 name: research
 description: Online research on one Trainee's situation; nothing personal goes to the web ("תחקור את המצב של <שם>").
 argument-hint: "<שם החניך> [נושא]"
-allowed-tools: Agent, ArtifactData, Bash(student-tracker-store *), Bash(date *), WebSearch, WebFetch
+allowed-tools: Agent, ArtifactData, Bash(student-tracker-store *), Bash(date *), Read, Write, ToolSearch, mcp__claude-in-chrome__tabs_context_mcp, mcp__claude-in-chrome__tabs_create_mcp, mcp__claude-in-chrome__navigate, mcp__claude-in-chrome__javascript_tool, mcp__claude-in-chrome__tabs_close_mcp, WebSearch, WebFetch
 model: opus
 disable-model-invocation: true
 metadata:

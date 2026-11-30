@@ -4,7 +4,8 @@
 
 1. Trainee by name; ask if none, unknown or shared. Left → `<name> עזב/ה ב-DD/MM.` and offer recall (read [recall.md](recall.md) only on a yes).
 2. `read-trainee <tid> --since <6 weeks back>` (wider only on request), `read-playbook <tid>`, `read-mind <tid>` (its patterns, agreements and open questions feed מיקוד, לבדוק and אישי, [mind.md](mind.md) § Using it; no page → ignore).
-3. Reply ~15 lines in this layout, sections in order, empty ones omitted; nothing else (no bold, headings, remarks on little data, closing advice).
+3. **Challenger**: read [challenger.md](challenger.md) and do its § For one Trainee (record its new steps, and the suggestion or the reason for none). Not reachable → the one line it gives, and go on.
+4. Reply ~15 lines in this layout, sections in order, empty ones omitted; nothing else (no bold, headings, remarks on little data, closing advice).
 
 ```
 נועה — שיחה אחרונה 21/10 (לפני 9 ימים) · במסלול
@@ -23,6 +24,12 @@
 לחזק
 • הובילה את החלוקה למשימות בפאדנס
 
+אתגר
+• קלפים — שלב 2/3, מחכה לתחקור שלך מ-20/11
+• מוכנה לאתגר (ציון גבוה: FOV 92):
+  1. מחשבון מדעי — מאמן דיבאג, החלשה שלה · מוגבל ל-3 שעות
+  2. CTF לינוקס M (מוסתר) — ביקשה משהו אלגוריתמי (25/10)
+
 שאלות פתיחה (גם בדשבורד)
 • מה עזר לך למצוא את הבאג לבד?
 • איך הולך בצוות של פאדנס?
@@ -37,6 +44,7 @@
 - **מיקוד**: 2–3 from `read-playbook` targets (Commander's items first) and general items, grounded in Evidence; skip what was tried without effect or an active item/open Follow-up covers; `sign` items only help read Evidence.
 - **לחזק**: one specific positive in range; none → omit, never invent.
 - **שאלות פתיחה**: 2–3, to the Trainee. Of the card's `nextTalk`, keep one that still fits, rewrite one the Evidence moved past (weak Skills, recent events, goals); never an open Follow-up; no word of a sensitive part ("איך את מרגישה השבוע?" at most). `record-next-talk`; show them as stored.
+- **אתגר**: from the Challenger (challenger.md): each open challenge with its stage and flag; then the 2–3 suggestions with a reason each, or one line why not now (`לא עכשיו — בהשלמות / תרגול נוסף (25/11)`, `כבר עובדת על קלפים`). New steps recorded: `נרשם מ-Challenger: <n> עדכונים`. Never the content of a submission.
 - **אישי**: what to ask about (background, goals, life, `sensitive` included: this chat is the Commander's alone), dated.
 
 No `לביטול` line.

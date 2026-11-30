@@ -8,6 +8,7 @@ import { openDocs, StoreError, VersionConflict, AlreadyExists, MAX_BATCH_WRITES,
 import { basePlaybook, pickPlaybook, ownItem } from './playbook.mjs';
 import { rating, MARK, DEFAULT_TALK } from '../dashboard/derive.mjs';
 import { teamStatus, dueAlerts, keepShown } from './team.mjs';
+import { challengerCheck, parseChallenger } from './challenger.mjs';
 
 export { StoreError, VersionConflict, MARK };
 
@@ -34,7 +35,7 @@ const KIND_FIELDS = {
 };
 export const KINDS = Object.keys(KIND_FIELDS);
 // Any Evidence may name the outside record it was imported from, so a re-import finds it again.
-const SOURCE_LINKS = { herzl: 'Herzl post', weboneh: 'Weboneh source' };
+const SOURCE_LINKS = { herzl: 'Herzl post', weboneh: 'Weboneh source', challenger: 'Challenger step' };
 // A Herzl Disciplinary note's type and severity (required), as Herzl names them.
 export const DISCIPLINE_TYPES = ['אמינות', 'הפרת נוהל סגור', 'איחור', 'התחצפות', 'דיגום', 'טלפון', 'התנהגות בלתי הולמת', 'שילוב ראוי', 'הפרעה בשיעור', 'אי הבאת ציוד', 'בם', 'דוח 1', 'סולו', 'הקשב', 'אחר'];
 export const DISCIPLINE_SEVERITIES = ['קל', 'חמור', 'חמור מאוד'];
@@ -833,6 +834,20 @@ export function openStore({ dataDir, docs: given, cycles = () => null, pointer: 
       checkDisplaySafe([text.trim()], leaksFor(docs, tid));
       const { id, card } = writeChangeRecord(docs, tid, { type: 'snapshot', entry: null, trainee: tid, text: text.trim(), by: 'agent', at: isoWithOffset(now()), retracted: false });
       return { change: id, card };
+    },
+
+    // One Trainee against what the Challenger holds on them (`text`: the browser helper's lines):
+    // ready for a challenge or not, the Challenger's recommendation form filled from the record,
+    // flags, and the steps not recorded yet as a record-entry payload. A read: stores nothing.
+    checkChallenger(tid, text) {
+      const docs = openRead();
+      const card = docs.get(`trainees/${tid}`);
+      if (!card) throw new StoreError(`unknown Trainee ${tid}`);
+      let challenges;
+      try { challenges = parseChallenger(text); } catch (e) { throw new StoreError(e.message); }
+      const live = (name) => flat(docs.list(`trainees/${tid}/${name}`)).filter((x) => x.retracted === false);
+      const evidence = live('evidence');
+      return challengerCheck({ tid, card: { id: tid, ...card.data }, evidence, followups: stillOpen(live('followups'), evidence), today: today(), challenges });
     },
 
     // The Trainee's Mind: one page the agent rewrites whole as Evidence arrives. Not derived from

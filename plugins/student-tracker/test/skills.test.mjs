@@ -123,3 +123,19 @@ test('tracker, brief and status run on sonnet, dashboard on haiku, /research and
   const starred = body.split('\n').filter((l) => l.includes('★ [')).map((l) => l.match(/★ \[(\w+)\.md\]/)[1]).sort();
   assert.deepEqual(starred, ['advice', 'assess', 'research']);
 });
+
+// The Challenger is read in the Commander's tab and never changed: the only non-GET call is the
+// site's own recommendation query, which assigns nothing. The brief and the status read it.
+test('the Challenger recipe parses, holds no token, and its only POST is the recommendation query', () => {
+  const ref = fs.readFileSync(path.join(SKILLS, 'tracker/references/challenger.md'), 'utf8');
+  const code = ref.match(/```js\n([\s\S]*?)```/)[1];
+  assert.doesNotThrow(() => new Function(code), 'the helper block is valid JavaScript');
+  assert.doesNotMatch(ref, /eyJ/, 'no token in the recipe');
+  assert.doesNotMatch(code, /method:\s*'(PUT|PATCH|DELETE)'/);
+  assert.deepEqual(code.match(/method:\s*'POST'/g), ["method: 'POST'"], 'one POST');
+  assert.match(code, /\/assignment\?' \+ q, \{ method: 'POST'/, 'the POST is the recommendation query');
+  assert.doesNotMatch(code, /files\/|segel-url|upsert|unlock\(/, 'never submissions, solutions or assigning');
+  for (const name of ['brief', 'status']) {
+    assert.match(fs.readFileSync(path.join(SKILLS, `tracker/references/${name}.md`), 'utf8'), /\(challenger\.md\)/, `${name} reads the Challenger`);
+  }
+});

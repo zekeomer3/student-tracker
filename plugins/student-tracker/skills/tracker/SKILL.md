@@ -1,7 +1,7 @@
 ---
 name: tracker
 description: Personal Trainee (חניך) tracker for a course Commander, in Hebrew. Use for any update about a Trainee or the team — Talks, tests, code reviews, observations, self-assessments, Ratings, improve/keep items — and for Status and evaluation stage, briefs, team status, advice, online research, roster and settings changes, Project teams, Playbook tips (add, edit, hide, retire), the dashboard, retractions, and questions about an archived Cycle. Triggers include "דיברתי עם", "שיחה עם", "סקד", "תרץ", "רמ"ת", "תכין לי שיחה עם", "מה המצב", "תוסיף חניך", "תוסיף לפלייבוק", "אל תציע לי יותר", "תפתח דשבורד", "בטל", "תחקור את המצב של".
-allowed-tools: Agent, ArtifactData, Bash(student-tracker-store *), Bash(date *), WebSearch, WebFetch
+allowed-tools: Agent, ArtifactData, Bash(student-tracker-store *), Bash(date *), Read, Write, ToolSearch, mcp__claude-in-chrome__tabs_context_mcp, mcp__claude-in-chrome__tabs_create_mcp, mcp__claude-in-chrome__navigate, mcp__claude-in-chrome__javascript_tool, mcp__claude-in-chrome__tabs_close_mcp, WebSearch, WebFetch
 model: sonnet
 metadata:
   plugin: student-tracker

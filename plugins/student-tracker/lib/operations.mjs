@@ -27,6 +27,7 @@ const OPERATIONS = {
     return store.recordNextTalk(trainee, questions);
   },
   'read-mind': (store, { args }) => store.readMind(args[0]),
+  'check-challenger': (store, { args, input }) => store.checkChallenger(args[0], input()),
   'record-mind': (store, { input }) => {
     const { trainee, text } = parseMind(input());
     return store.recordMind(trainee, text);
