@@ -1,6 +1,6 @@
 # Challenger: suggest challenges that fit each Trainee
 
-Status: needs-info
+Status: ready-for-agent
 
 **Source:** requirements interview with the Commander (Omer), 30/11/2026, and a read-only look at challenger.bsmch.net.
 
@@ -29,6 +29,7 @@ The tracker reads the Challenger, read-only, through the Commander's logged-in b
   - "הערות נוספות" (free-text notes: "לחזקים", "מוגבל ל3 שעות")
   - a link to "תיק מפק"ץ" (the commander's guide)
   - a table of every course Trainee with a status and an assign toggle ("שיוך", "שייך לכולם"). The tracker never touches the toggle.
+- **A Trainee's progress on a challenge** (`/challenges/<challenge id>/students/<student id>`): a timeline with the assignment date (שיוך), then per stage the submission date (הגשה, with the submitted file) and the debrief date (תחקור), each as day and time.
 - **The Challenger's skill list (10):**
   - קריאת תיק
   - דיבאג וטיפול בתקלות
@@ -56,7 +57,7 @@ The tracker reads the Challenger, read-only, through the Commander's logged-in b
 | D8 | How many | 2–3 per suggestion, best first, each with a one-line reason. |
 | D9 | Linking the skills | A fixed table from the Challenger's skills to tracker skills (below), drafted here, fixed once by the Commander, shipped with the plugin. |
 | D10 | Recommended weeks | Ignored for matching. |
-| D11 | Hidden challenges | Meaning unknown. Never suggested until confirmed (Open question 1). |
+| D11 | Hidden challenges | Hidden means the Trainees don't see it in the bank, so the Commander can assign it quietly. For example, one Trainee does CTF לינוקס M while another does L, and neither knows. Hidden challenges and sizes are suggested like any other. The suggestion is marked "מוסתר" so the Commander knows not to name it to the group. |
 | D12 | Alert triggers | Any of: a high recent Test score; no challenge open (all done or none assigned); asked for more in a Talk; a weak skill stuck low for weeks. |
 | D13 | Assigning | "נתתי לזוהר את קלפים" is recorded as Evidence with an open Follow-up to check on it. The Challenger itself is assigned by the Commander, by hand. |
 | D14 | When it's finished | An Evidence entry, the assignment Follow-up closed, and a Mind page line. No automatic Rating change. |
@@ -65,6 +66,10 @@ The tracker reads the Challenger, read-only, through the Commander's logged-in b
 | D17 | Notes field | Affects matching: "לחזקים" goes only to strong Trainees, and a time limit shows as a warning next to the suggestion. |
 | D18 | Stages | Followed: each finished stage is recorded, and a Trainee stuck on one stage for a long time is flagged. |
 | D19 | Commander's guide (תיק מפק"ץ) | Not read. At most the link is shown. Out of scope for v1. |
+| D20 | Sizes (S / M / L) | One challenge in hidden levels. The level is chosen by D6, and only one size of it is ever suggested to a Trainee. |
+| D21 | "תפקוד תחת לחץ ואי ודאות" | No tracker skill and no new skill in v1, because a new framework skill changes every Commander's Ratings. A challenge tagged with it is matched by its other skills; its time limit (D17) is the only thing that skill adds. |
+| D22 | Alert thresholds | High score: 10+ points above the Trainee's own Test average. Stuck skill: Rating ≤ 2 for 3+ weeks. Stuck stage: 7 days since the stage's last date (assigned or last submission) with no new submission. |
+| D23 | Dates | Every recorded Evidence (assigned, stage submitted, stage debriefed, finished) takes the Challenger's own date, not the day it was read. |
 
 ## Skill mapping (draft for the Commander to fix)
 
@@ -75,7 +80,7 @@ The tracker reads the Challenger, read-only, through the Commander's logged-in b
 | ביקורתיות | impl.code-criticism |
 | איכות קוד וארכיטקטורה | impl.functions, impl.readability, impl.organization, plan.organization |
 | שיתופי פעולה | inter.teamwork, inter.communication, inter.helping-others |
-| תפקוד תחת לחץ ואי ודאות | none (Open question 3) |
+| תפקוד תחת לחץ ואי ודאות | none (D21) |
 | פתרון בעיות וחשיבה אלגוריתמית | plan.many-ideas, plan.creative-thinking, problem.edge-case-identification |
 | עצמאות ולמידה עצמית | learn.independence, impl.web-search, impl.environment |
 | עמידה ביעדים - התנהלות עם משימות | learn.organization, learn.diligence, inter.responsibility |
@@ -101,10 +106,5 @@ The tracker reads the Challenger, read-only, through the Commander's logged-in b
 
 ## Open questions
 
-1. What does "hidden" (the eye-slash icon) mean? Not shown to Trainees, not active this Cycle, or something else? Until then, hidden challenges are never suggested.
-2. Are S / M / L (CTF לינוקס) one challenge in three sizes, or three challenges? Matching treats them as one challenge with a difficulty.
-3. Should "תפקוד תחת לחץ ואי ודאות" map to a tracker skill, or get a new one?
-4. Linking Challenger Trainees (number + full name) to tracker Trainees (first name): a mapping file like `herzl-students.json`, asking when unsure?
-5. What counts as a "high" Test score and a "stuck" skill for the alert? Proposed: 10+ points above the Trainee's own average, and a Rating ≤ 2 for 3+ weeks.
-6. How long on one stage counts as stuck? Proposed: 7 days.
-7. How the Challenger reports a stage's time (when it started or finished), if at all. This decides whether D16 and D18 can be dated.
+1. Linking Challenger Trainees (number + full name) to tracker Trainees (first name): a mapping file like `herzl-students.json`, asking the Commander when a match is unsure. Proposed; confirm during implementation.
+2. The Challenger's backend endpoints for progress and timelines, to read instead of the rendered page. Found during implementation, read-only.
