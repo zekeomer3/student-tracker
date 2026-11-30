@@ -98,3 +98,16 @@ test('the colour bar runs from 0 to deep red with a tick at each distinct anchor
   assert.equal(gradient.at(-1), DEEP);
   assert.deepEqual(talkScale(EARLY).ticks, [0, 7, 10, 17, 24]);
 });
+
+test('skills trend: more Skills rose than fell over 28 days is up, the reverse down, a tie flat, none known null', async () => {
+  const { skillsTrend } = await import('../dashboard/derive.mjs');
+  const today = '2026-11-30';
+  const rose = { a: [['2026-10-20', 2, 'agent'], ['2026-11-25', 4, 'agent']], n: 2 };
+  const fell = { a: [['2026-10-20', 4, 'agent'], ['2026-11-25', 3, 'commander']], n: 2 };
+  const fresh = { a: [['2026-11-25', 3, 'agent']], n: 1 };
+  assert.deepEqual(skillsTrend({ skills: { a: rose, b: rose, c: fell } }, today), { dir: 1, up: 2, down: 1 });
+  assert.deepEqual(skillsTrend({ skills: { a: fell } }, today), { dir: -1, up: 0, down: 1 });
+  assert.deepEqual(skillsTrend({ skills: { a: rose, b: fell } }, today), { dir: 0, up: 1, down: 1 });
+  assert.equal(skillsTrend({ skills: { a: fresh } }, today), null, 'unrated 28 days ago: no trend');
+  assert.equal(skillsTrend({}, today), null);
+});

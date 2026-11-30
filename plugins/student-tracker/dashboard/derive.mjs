@@ -85,6 +85,17 @@ export function rating(skill, today) {
   };
 }
 
+// The direction a Trainee's Ratings moved over the last 28 days, across their rated Skills:
+// {dir: 1 up | -1 down | 0 mixed or flat, up, down} counting Skills that rose and fell;
+// null when no Skill has a trend yet (unrated 28 days ago).
+export function skillsTrend(card, today) {
+  const trends = Object.values(card?.skills ?? {}).map((s) => rating(s, today)?.trend).filter((t) => t != null);
+  if (!trends.length) return null;
+  const up = trends.filter((t) => t > 0).length;
+  const down = trends.filter((t) => t < 0).length;
+  return { dir: Math.sign(up - down), up, down };
+}
+
 // The Rating as of the end of `day`: on equal dates the later in the list (written last) wins.
 function ratingAt(list, day) {
   const known = list.filter(([date, , author]) => date <= day && author !== 'trainee');
